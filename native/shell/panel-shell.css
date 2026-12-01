@@ -1,0 +1,67 @@
+/*
+ * Solid-glass fallback for the Electron shell.
+ *
+ * The macOS helper sits on NSVisualEffectView, so panel.html can stay very
+ * translucent. Windows and Linux have no portable behind-window blur, so the
+ * shell raises the scrim to an opaque-but-layered surface and supplies the
+ * slide animation that the Swift window performs natively.
+ */
+
+html,
+body {
+  background: transparent !important;
+}
+
+body {
+  font-family:
+    -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Text",
+    "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC",
+    "Noto Sans CJK SC", "Source Han Sans SC", sans-serif !important;
+}
+
+.panel {
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.075), transparent 62%),
+    linear-gradient(180deg, rgba(28, 28, 33, 1), rgba(19, 19, 23, 1)) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09),
+    0 0 0 0.5px rgba(0, 0, 0, 0.55) !important;
+  transform: translateY(-125%);
+  transition: transform 0.46s cubic-bezier(0.34, 1.32, 0.52, 1);
+  will-change: transform;
+}
+
+@media (prefers-color-scheme: light) {
+  .panel {
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(255, 255, 255, 0.55), transparent 64%),
+      linear-gradient(180deg, rgba(252, 252, 254, 1), rgba(243, 243, 247, 1)) !important;
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.85),
+      inset 0 1px 0 rgba(255, 255, 255, 0.95),
+      0 0 0 0.5px rgba(0, 0, 0, 0.14) !important;
+  }
+}
+
+html.shell-enter .panel {
+  transform: translateY(0);
+}
+
+html.shell-leave .panel {
+  transform: translateY(-125%);
+  transition: transform 0.22s cubic-bezier(0.4, 0, 1, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .panel {
+    transform: none;
+    transition: none;
+  }
+}
+
+/* Windows/Linux scrollbars are visible; the panel scrolls its body only. */
+.body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+}

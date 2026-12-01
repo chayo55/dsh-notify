@@ -1,0 +1,75 @@
+{
+  "name": "@chayo55/dsh-notify",
+  "version": "0.1.0",
+  "description": "Top-center notification panel for DSH task completions, questions, and approvals on macOS, Windows, and Linux.",
+  "type": "module",
+  "license": "MIT",
+  "author": "chayo55",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "notifications",
+    "macos",
+    "windows",
+    "linux",
+    "panel"
+  ],
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./lib/shells": "./lib/shells.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "lib",
+    "native",
+    "locale/*.json",
+    "docs",
+    "prototype",
+    "README.md",
+    "LICENSE",
+    "icon.svg"
+  ],
+  "engines": {
+    "node": ">=20",
+    "dsh": ">=0.2.2-0"
+  },
+  "optionalDependencies": {
+    "@chayo55/dsh-notify-electron": "0.1.0"
+  },
+  "scripts": {
+    "build:helper": "node scripts/build-helper.mjs",
+    "check": "node scripts/check.mjs",
+    "test": "node --test"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml",
+      "platforms": [
+        "darwin",
+        "win32",
+        "linux"
+      ]
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chayo55/dsh-notify.git"
+  },
+  "homepage": "https://github.com/chayo55/dsh-notify#readme",
+  "bugs": {
+    "url": "https://github.com/chayo55/dsh-notify/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

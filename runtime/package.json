@@ -1,0 +1,39 @@
+{
+  "name": "@chayo55/dsh-notify-electron",
+  "version": "0.1.0",
+  "description": "Optional Electron runtime for the dsh-notify panel on Windows and Linux.",
+  "license": "MIT",
+  "author": "chayo55",
+  "type": "commonjs",
+  "main": "index.js",
+  "files": [
+    "index.js",
+    "README.md"
+  ],
+  "os": [
+    "win32",
+    "linux"
+  ],
+  "cpu": [
+    "x64",
+    "arm64"
+  ],
+  "dependencies": {
+    "electron": "44.11.6"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/chayo55/dsh-notify.git",
+    "directory": "runtime"
+  },
+  "homepage": "https://github.com/chayo55/dsh-notify#readme",
+  "bugs": {
+    "url": "https://github.com/chayo55/dsh-notify/issues"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

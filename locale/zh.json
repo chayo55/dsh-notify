@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "通知面板",
+    "description": "任务完成、失败，或有提问/审批等待时，在屏幕顶部居中弹出面板；可直接在面板里回答，或点击卡片跳回任务。支持 macOS、Windows 与 Linux。",
+    "detail": "docs/DETAIL.md"
+  }
+}

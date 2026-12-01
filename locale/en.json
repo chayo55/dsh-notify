@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Notification panel",
+    "description": "Shows a top-center panel when a task finishes, fails, or waits for a question or approval, and lets you answer from the panel or jump back to the task. Runs on macOS, Windows, and Linux.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,1090 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+
+<style>
+  :root {
+    --fg: #1d1d1f;
+    --fg2: #3a3a3c;
+    --muted: #86868b;
+    --line: rgba(0, 0, 0, .10);
+    --line2: rgba(0, 0, 0, .06);
+    --card: rgba(255, 255, 255, .30);
+    --hover: rgba(255, 255, 255, .62);
+    --tint: rgba(255, 255, 255, .10);
+    --accent: #0a84ff;
+    --green: #28c840;
+    --orange: #ff9f0a;
+    --red: #ff453a;
+    --purple: #bf5af2;
+    --kbd: rgba(0, 0, 0, .06);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .08);
+    --edge: rgba(255, 255, 255, .62);
+    --ring: rgba(0, 0, 0, .10);
+    --sheen: rgba(255, 255, 255, .50);
+    --maxh: 620px;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --fg: #f5f5f7;
+      --fg2: #d2d2d7;
+      --muted: #98989d;
+      --line: rgba(255, 255, 255, .13);
+      --line2: rgba(255, 255, 255, .08);
+      --card: rgba(255, 255, 255, .075);
+      --hover: rgba(255, 255, 255, .16);
+      --tint: rgba(255, 255, 255, .05);
+      --kbd: rgba(255, 255, 255, .10);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .45);
+      --edge: rgba(255, 255, 255, .16);
+      --ring: rgba(0, 0, 0, .55);
+      --sheen: rgba(255, 255, 255, .10);
+    }
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: transparent; }
+  body {
+    font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", "SF Pro Text", "Helvetica Neue",
+      "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+    color: var(--fg);
+    -webkit-font-smoothing: antialiased;
+    user-select: none;
+    overflow: hidden;
+  }
+  .panel {
+    position: relative;
+    width: 520px;
+    max-height: var(--maxh);
+    display: flex;
+    flex-direction: column;
+    border-radius: 18px;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(16, 16, 18, .52), rgba(16, 16, 18, .42));
+    box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--sheen), 0 0 0 .5px var(--ring);
+    animation: enter .26s cubic-bezier(.2, .9, .25, 1) both;
+  }
+  @media (prefers-color-scheme: dark) {
+    .panel {
+      background: linear-gradient(180deg, rgba(16, 16, 18, .52), rgba(16, 16, 18, .42));
+      box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 var(--sheen), 0 0 0 .5px var(--ring);
+    }
+  }
+  @media (prefers-color-scheme: light) {
+    .panel {
+      background: linear-gradient(180deg, rgba(252, 252, 254, .62), rgba(252, 252, 254, .50));
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .75), inset 0 1px 0 rgba(255, 255, 255, .9), 0 0 0 .5px rgba(0, 0, 0, .12);
+    }
+  }
+  @keyframes enter { from { opacity: 0; } to { opacity: 1; } }
+  .panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 132px);
+  }
+  @media (prefers-color-scheme: dark) {
+    .panel::before { background: linear-gradient(180deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, 0) 132px); }
+  }
+
+  /* ---------- header ---------- */
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px 8px 14px;
+    cursor: default;
+  }
+  .head .left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .glyph {
+    flex: 0 0 auto;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    display: grid; place-items: center;
+    font-size: 11px; font-weight: 700; color: #fff;
+    background: var(--accent);
+    box-shadow: var(--shadow);
+  }
+  .panel[data-kind="completed"] .glyph { background: var(--green); }
+  .panel[data-kind="failed"] .glyph { background: var(--red); }
+  .panel[data-kind="approval"] .glyph { background: var(--orange); }
+  .panel[data-kind="plan-review"] .glyph { background: var(--purple); }
+  .ctx {
+    font-size: 12px; font-weight: 600; color: var(--fg2);
+    letter-spacing: .1px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .right { display: flex; align-items: center; gap: 7px; flex: 0 0 auto; }
+  .demo {
+    font-size: 9.5px; font-weight: 600; letter-spacing: .04em;
+    color: var(--muted); border: 1px solid var(--line);
+    border-radius: 999px; padding: 1px 6px;
+  }
+  .elapsed { font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .queue {
+    font-size: 10.5px; color: var(--muted);
+    background: var(--kbd); border-radius: 6px;
+    padding: 1px 6px; font-variant-numeric: tabular-nums;
+  }
+  .close {
+    width: 24px; height: 24px; border: 0; border-radius: 50%;
+    background: transparent; color: var(--muted);
+    font-size: 12px; line-height: 1; display: grid; place-items: center;
+    cursor: pointer; opacity: .7; transition: background .12s, opacity .12s;
+  }
+  .close:hover { background: var(--kbd); opacity: 1; color: var(--fg); }
+
+  /* ---------- body ---------- */
+  .body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 1px 14px 10px;
+  }
+  .body::-webkit-scrollbar { width: 0; height: 0; }
+  .crumb {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 10.5px; font-weight: 600; color: var(--muted);
+    letter-spacing: .03em; margin: 0 0 5px;
+  }
+  .dots { display: inline-flex; align-items: center; gap: 5px; }
+  .dots button {
+    width: 6px; height: 6px; padding: 0; border: 0; border-radius: 50%;
+    background: var(--line); cursor: pointer; transition: background .12s, transform .12s;
+  }
+  .dots button:hover { transform: scale(1.25); }
+  .dots button.on { background: var(--accent); }
+  .tag {
+    display: inline-block; vertical-align: 1px; margin-right: 6px;
+    font-size: 9.5px; font-weight: 700; letter-spacing: .04em;
+    color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent) 22%, transparent);
+    border-radius: 5px; padding: 1px 5px;
+  }
+  .tag.orange {
+    color: var(--orange);
+    background: color-mix(in srgb, var(--orange) 13%, transparent);
+    border-color: color-mix(in srgb, var(--orange) 24%, transparent);
+  }
+  .tag.purple {
+    color: var(--purple);
+    background: color-mix(in srgb, var(--purple) 13%, transparent);
+    border-color: color-mix(in srgb, var(--purple) 24%, transparent);
+  }
+  .navwrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .btn.tiny { padding: 1px 7px; font-size: 13px; line-height: 1.45; }
+  h2.title {
+    margin: 0 0 3px;
+    font-size: 14.5px; line-height: 1.34; font-weight: 650;
+    letter-spacing: -.01em; color: var(--fg);
+  }
+  .detail { margin: 0 0 8px; font-size: 11.5px; color: var(--muted); }
+  p.summary {
+    margin: 6px 0 0; font-size: 12px; color: var(--fg2);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .clamp3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .clamp4 { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .status { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; }
+  .pill {
+    font-size: 10px; font-weight: 700; letter-spacing: .05em;
+    padding: 2px 7px; border-radius: 999px; color: #fff;
+  }
+  .pill.green { background: var(--green); }
+  .pill.red { background: var(--red); }
+  .pill.blue { background: var(--accent); }
+  .muted { color: var(--muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+
+  /* ---------- options ---------- */
+  .options { display: flex; flex-direction: column; gap: 4px; margin: 4px 0 6px; }
+  .opt {
+    display: flex; align-items: flex-start; gap: 9px;
+    width: 100%; text-align: left; font: inherit; color: var(--fg);
+    padding: 7px 10px; border-radius: 10px;
+    border: 1px solid transparent; background: var(--card);
+    cursor: pointer;
+    transition: background .12s ease, border-color .12s ease, transform .08s ease;
+  }
+  .opt:hover { background: var(--hover); }
+  .opt:active { transform: scale(.996); }
+  .opt.on {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    background: color-mix(in srgb, var(--accent) 13%, transparent);
+  }
+  .opt .key {
+    flex: 0 0 auto; width: 18px; height: 18px; margin-top: 1px;
+    border-radius: 5px; background: var(--kbd); color: var(--muted);
+    font-size: 10.5px; font-weight: 600;
+    display: grid; place-items: center;
+  }
+  .opt.on .key { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--accent); }
+  .opt .otext { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+  .opt .olabel { font-size: 12.5px; font-weight: 600; line-height: 1.32; }
+  .opt .odesc { font-size: 11.5px; color: var(--muted); line-height: 1.34; }
+  .opt .check {
+    flex: 0 0 auto; width: 15px; height: 15px; margin: 2px 0 0 auto;
+    border-radius: 4px; border: 1.5px solid var(--line);
+  }
+  .opt.on .check { background: var(--accent); border-color: var(--accent); }
+
+  .customrow { margin: 0 0 6px; }
+  .input {
+    width: 100%; font: inherit; font-size: 12.5px; color: var(--fg);
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: 9px; padding: 6px 9px; outline: none; resize: none;
+    transition: border-color .12s, box-shadow .12s;
+  }
+  .input:focus {
+    border-color: color-mix(in srgb, var(--accent) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 15%, transparent);
+  }
+  .input::placeholder { color: var(--muted); }
+
+  .code {
+    margin: 3px 0 8px; padding: 7px 9px;
+    font: 12px/1.5 -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    color: var(--fg2); background: var(--tint);
+    border: 1px solid var(--line2); border-radius: 9px;
+    white-space: pre-wrap; overflow-wrap: anywhere;
+    max-height: 96px; overflow: auto;
+  }
+
+  /* ---------- footer ---------- */
+  .foot {
+    display: flex; align-items: center; justify-content: flex-end;
+    gap: 6px; margin-top: 1px; padding-top: 6px;
+    border-top: 1px solid var(--line);
+  }
+  .foot .navwrap { margin-right: auto; }
+  .hint {
+    font-size: 10.5px; color: var(--muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .actions { display: flex; gap: 6px; flex: 0 0 auto; }
+  .btn {
+    font: inherit; font-size: 12px; font-weight: 600;
+    border-radius: 8px; padding: 6px 11px;
+    border: 1px solid transparent; cursor: pointer;
+    transition: filter .12s, background .12s, opacity .12s;
+  }
+  .btn.primary { background: var(--accent); color: #fff; }
+  .btn.primary:hover { filter: brightness(1.07); }
+  .btn.primary:disabled { opacity: .38; cursor: default; filter: none; }
+  .btn.ghost { background: transparent; color: var(--fg2); border-color: var(--line); }
+  .btn.ghost:hover { background: var(--kbd); }
+
+  /* ---------- approval ---------- */
+  .approve { display: flex; flex-direction: row; gap: 8px; margin: 6px 0 9px; }
+  .btnrow {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    flex: 1 1 0; min-width: 0;
+    font: inherit; color: var(--fg);
+    padding: 9px 10px; border-radius: 10px;
+    border: 1px solid transparent; background: var(--card);
+    cursor: pointer; transition: background .12s, border-color .12s, transform .08s;
+  }
+  .btnrow:hover { background: var(--hover); }
+  .btnrow:active { transform: scale(.997); }
+  .btnrow.allow {
+    background: color-mix(in srgb, var(--green) 14%, var(--card));
+    border-color: color-mix(in srgb, var(--green) 26%, transparent);
+  }
+  .btnrow.deny {
+    background: color-mix(in srgb, var(--red) 12%, var(--card));
+    border-color: color-mix(in srgb, var(--red) 24%, transparent);
+  }
+  .btnrow.allow:hover { background: color-mix(in srgb, var(--green) 22%, var(--card)); }
+  .btnrow.deny:hover { background: color-mix(in srgb, var(--red) 20%, var(--card)); }
+  .btnrow .ico {
+    flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%;
+    display: grid; place-items: center; color: #fff; font-size: 11px; font-weight: 700;
+  }
+  .btnrow.allow .ico { background: var(--green); }
+  .btnrow.deny .ico { background: var(--red); }
+  .btnrow .t { font-size: 12.5px; font-weight: 600; white-space: nowrap; }
+  .btnrow .sub { display: none; }
+  .btnrow.confirming {
+    border-color: var(--green);
+    background: color-mix(in srgb, var(--green) 13%, transparent);
+    animation: pulse .9s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    50% { background: color-mix(in srgb, var(--green) 21%, transparent); }
+  }
+
+  /* ---------- progress / toast ---------- */
+  .progress { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; display: none; }
+  .progress span { display: block; height: 100%; width: 100%; background: var(--green); }
+  .toast {
+    position: absolute; left: 50%; bottom: 13px;
+    transform: translate(-50%, 7px);
+    max-width: 455px;
+    background: rgba(22, 22, 24, .84); color: #fff;
+    font-size: 11.5px; padding: 5px 11px; border-radius: 999px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .16s ease, transform .16s ease;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  /* ---------- browser prototype shell (not part of the native window) ---------- */
+  html, body { background: #070a12; }
+  body { min-height: 100vh; overflow: auto; }
+  #stage {
+    position: fixed; inset: 0; z-index: 0;
+    background:
+      radial-gradient(1100px 620px at 16% 8%, rgba(44, 92, 160, .55), transparent 62%),
+      radial-gradient(900px 520px at 88% 18%, rgba(122, 58, 150, .45), transparent 58%),
+      radial-gradient(700px 480px at 60% 100%, rgba(22, 120, 110, .28), transparent 60%),
+      linear-gradient(155deg, #070b14, #0d1524 46%, #070910);
+  }
+  #stage::after {
+    content: ''; position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,.028) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.028) 1px, transparent 1px);
+    background-size: 46px 46px;
+    mask-image: radial-gradient(circle at 50% 20%, rgba(0,0,0,.9), transparent 75%);
+  }
+  #topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 28px; z-index: 1;
+    background: rgba(8, 10, 16, .55);
+    border-bottom: 1px solid rgba(255,255,255,.07);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  .panel {
+    position: relative; z-index: 2;
+    margin: 56px auto 0;
+    -webkit-backdrop-filter: blur(28px) saturate(1.2);
+    backdrop-filter: blur(28px) saturate(1.2);
+    box-shadow:
+      0 30px 80px rgba(0, 0, 0, .55),
+      inset 0 0 0 1px var(--edge),
+      inset 0 1px 0 var(--sheen),
+      0 0 0 .5px var(--ring);
+  }
+  #proto-bar {
+    position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+    z-index: 3; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+    padding: 8px 10px; border-radius: 12px;
+    background: rgba(16, 18, 26, .78); border: 1px solid rgba(255,255,255,.12);
+    box-shadow: 0 12px 30px rgba(0,0,0,.4);
+    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  }
+  #proto-bar button {
+    font: 600 11.5px -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", sans-serif;
+    color: #eef1f7; background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.10); border-radius: 7px;
+    padding: 5px 9px; cursor: pointer;
+  }
+  #proto-bar button:hover { background: rgba(255,255,255,.16); }
+  #proto-bar span { align-self: center; font-size: 10.5px; color: rgba(255,255,255,.5); margin: 0 3px; }
+  #proto-log {
+    position: fixed; right: 16px; bottom: 16px; z-index: 3;
+    width: 300px; max-height: 140px; overflow: hidden;
+    margin: 0; padding: 9px 11px;
+    font: 10.5px/1.5 "SF Mono", ui-monospace, Menlo, monospace;
+    color: rgba(235, 240, 250, .72);
+    background: rgba(10, 12, 18, .72);
+    border: 1px solid rgba(255,255,255,.10); border-radius: 10px;
+    white-space: pre-wrap; word-break: break-all;
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    pointer-events: none;
+  }
+  #proto-caption {
+    position: fixed; left: 18px; bottom: 20px; z-index: 3;
+    max-width: 330px; font-size: 11px; line-height: 1.5; color: rgba(255,255,255,.48);
+  }
+  #proto-caption b { color: rgba(255,255,255,.72); font-weight: 600; }
+  @media (max-width: 1180px) { #proto-log { display: none; } }
+  @media (max-width: 760px) { #proto-caption { display: none; } }
+</style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="topbar"></div>
+  <div id="panel" class="panel" data-kind="question">
+    <header id="head" class="head">
+      <div class="left">
+        <span id="glyph" class="glyph">?</span>
+        <span id="ctx" class="ctx">dsh-plugins · 任务</span>
+      </div>
+      <div class="right">
+        <span id="demoBadge" class="demo" style="display:none">演示</span>
+        <span id="elapsed" class="elapsed"></span>
+        <span id="queue" class="queue">1/7</span>
+        <button id="close" class="close" title="隐藏（不回答）">✕</button>
+      </div>
+    </header>
+    <main id="body" class="body"></main>
+    <div class="progress"><span id="prog"></span></div>
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <div id="proto-bar">
+    <span>面板状态</span>
+    <button data-index="0">完成</button>
+    <button data-index="1">单选提问</button>
+    <button data-index="2">多问题</button>
+    <button data-index="3">审批</button>
+    <button data-index="4">失败</button>
+    <button data-index="5">计划</button>
+    <button id="proto-replay">重播</button>
+  </div>
+  <pre id="proto-log"></pre>
+  <div id="proto-caption">
+    <b>浏览器原型</b>：只演示面板内容、交互和队列。置顶、不抢焦点、多屏、毛玻璃由各平台原生 shell 提供；
+    毛玻璃在这里用 <code>backdrop-filter</code> 近似。
+  </div>
+
+<script>
+  window.__protoFrames = [];
+  window.dshNotify = {
+    post: function (frame) {
+      try { window.__protoFrames.push(frame); } catch (e) {}
+      if (frame && frame.t !== 'height') {
+        var log = document.getElementById('proto-log');
+        if (log) {
+          log.textContent = window.__protoFrames
+            .filter(function (f) { return f.t !== 'height'; })
+            .slice(-5)
+            .map(function (f) { return JSON.stringify(f); })
+            .join('\n');
+        }
+      }
+    }
+  };
+</script>
+<script>
+(function () {
+  'use strict';
+
+  var panel = document.getElementById('panel');
+  var head = document.getElementById('head');
+  var bodyEl = document.getElementById('body');
+  var glyphEl = document.getElementById('glyph');
+  var ctxEl = document.getElementById('ctx');
+  var elapsedEl = document.getElementById('elapsed');
+  var queueEl = document.getElementById('queue');
+  var closeBtn = document.getElementById('close');
+  var toastEl = document.getElementById('toast');
+
+  var maxH = Math.round((window.screen.availHeight || 900) * 0.72);
+  document.documentElement.style.setProperty('--maxh', maxH + 'px');
+
+  function post(t, data) {
+    var frame = Object.assign({ t: t }, data || {});
+    try {
+      if (window.dshNotify && typeof window.dshNotify.post === 'function') {
+        window.dshNotify.post(frame);
+        return;
+      }
+      window.webkit.messageHandlers.bridge.postMessage(frame);
+    } catch (e) { /* browser preview */ }
+  }
+  function measure() {
+    post('height', { h: Math.ceil(panel.getBoundingClientRect().height) });
+  }
+  function remeasure() {
+    requestAnimationFrame(function () { requestAnimationFrame(measure); });
+  }
+  new ResizeObserver(remeasure).observe(panel);
+
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  function md(text) {
+    return esc(text)
+      .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+      .replace(/`([^`]+)`/g, '<code>$1</code>')
+      .replace(/\n/g, '<br>');
+  }
+
+  var GLYPH = { completed: '✓', failed: '!', question: '?', approval: '!', 'plan-review': '◆' };
+
+  var DEMO = [
+    {
+      id: 'd1', kind: 'completed', workspace: 'dsh-plugins', title: '迁移通知面板', elapsed: '2m 18s',
+      summary: '已完成 6 个文件：host 插件、client 插件、Swift 面板与构建脚本；`pnpm test` 与 `tsc` 均通过。下一步是接真实事件并做端到端验证。'
+    },
+    {
+      id: 'd2', kind: 'question', workspace: 'dsh-plugins', title: '回答交互设计', elapsed: '1m 02s',
+      questions: [{
+        id: 'q1', header: '输入能力',
+        question: '面板里能直接做什么输入？',
+        multiSelect: false,
+        options: [
+          { label: '单选 + 多选 + 自由文本 + 键盘操作', description: '真正做到在弹窗里直接处理，不用切回。' },
+          { label: '单选/多选，自由文本跳回应用', description: '能选不能写；需要填写时必须切回。' },
+          { label: '只读展示选项，一律跳回', description: '最简单，但遇到开放问题还得切回去。' }
+        ]
+      }]
+    },
+    {
+      id: 'd3', kind: 'question', workspace: 'dsh-agent', title: '拆分重构计划', elapsed: '46s',
+      questions: [
+        {
+          id: 'q1', header: '范围', question: '这次重构包含哪些模块？',
+          multiSelect: true,
+          options: [
+            { label: '事件桥', description: 'host ↔ page 的 WebSocket 转发与重连。' },
+            { label: '队列与去抖', description: '可见性判定、优先级与同会话合并。' },
+            { label: '审批确认', description: '二次点击与 2 秒超时还原。' }
+          ]
+        },
+        {
+          id: 'q2', header: '节奏', question: '希望按什么节奏合入？',
+          options: [
+            { label: '一次性合入', description: '一个 PR 完成全部改造。' },
+            { label: '分阶段合入', description: '先桥接，再 UI，再边界情况。' }
+          ]
+        },
+        {
+          id: 'q3', header: '备注', question: '有没有必须保留的旧行为？',
+          options: []
+        }
+      ]
+    },
+    {
+      id: 'd4', kind: 'approval', workspace: 'dsh-plugins', title: '安装依赖', elapsed: '12s',
+      toolName: 'bash',
+      reason: '该命令会运行 pnpm install --frozen-lockfile，可能修改 node_modules。'
+    },
+    {
+      id: 'd5', kind: 'failed', workspace: 'dsh-agent', title: '生成测试用例', elapsed: '31s',
+      summary: '命令失败：`pnpm test` 退出码 1。3 个快照不匹配，可能与新的面板尺寸有关。'
+    },
+    {
+      id: 'd6', kind: 'plan-review', workspace: 'dsh-plugins', title: '通知面板实现计划', elapsed: '58s',
+      summary: '1. 建 host 插件与 WS 桥；2. 编译并守护 Swift helper；3. 接 pendingInteraction 与 turn/end；4. 答案回传与跳回；5. 安装、重载、端到端验证。'
+    },
+    {
+      id: 'd7', kind: 'completed', workspace: 'dsh-agent', title: '依赖审计', elapsed: '1m 40s',
+      summary: '没有发现高危漏洞；有 2 个中危项建议升级。'
+    }
+  ];
+
+  var current = null;
+  var demoMode = false;
+  var idx = 0;
+  var page = 0;
+  var sel = {};
+  var custom = {};
+  var skipped = {};
+  var navToken = 0;
+  var confirmTimer = 0;
+  var confirmState = null;
+  var toastTimer = 0;
+  var dismiss = null;
+
+  /* ---------- selection helpers ---------- */
+  function selectedList(qid) {
+    var v = sel[qid];
+    if (v instanceof Set) return Array.from(v);
+    return v ? [v] : [];
+  }
+  function isSelected(q, label) {
+    var v = sel[q.id];
+    if (q.multiSelect) return v instanceof Set && v.has(label);
+    return v === label;
+  }
+  function hasAnswer(q) {
+    return selectedList(q.id).length > 0 || String(custom[q.id] || '').trim().length > 0;
+  }
+  function isTextQuestion(q) {
+    return !(q.options && q.options.length);
+  }
+
+  /* ---------- toast ---------- */
+  function toast(text) {
+    toastEl.textContent = text;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1500);
+  }
+
+  /* ---------- auto dismiss (completed / failed) ---------- */
+  function startDismiss(ms) {
+    stopDismiss();
+    var prog = document.getElementById('prog');
+    var bar = document.querySelector('.progress');
+    if (!prog || !bar) return;
+    bar.style.display = 'block';
+    prog.style.transition = 'none';
+    prog.style.width = '100%';
+    void prog.offsetWidth;
+    prog.style.transition = 'width ' + ms + 'ms linear';
+    prog.style.width = '0%';
+    dismiss = {
+      prog: prog, left: ms, start: performance.now(), paused: false,
+      timer: setTimeout(onDismissTimeout, ms)
+    };
+  }
+  function pauseDismiss() {
+    if (!dismiss || dismiss.paused) return;
+    dismiss.paused = true;
+    clearTimeout(dismiss.timer);
+    dismiss.left = Math.max(0, dismiss.left - (performance.now() - dismiss.start));
+    var w = getComputedStyle(dismiss.prog).width;
+    dismiss.prog.style.transition = 'none';
+    dismiss.prog.style.width = w;
+  }
+  function resumeDismiss() {
+    if (!dismiss || !dismiss.paused) return;
+    dismiss.paused = false;
+    dismiss.start = performance.now();
+    dismiss.prog.style.transition = 'width ' + dismiss.left + 'ms linear';
+    dismiss.prog.style.width = '0%';
+    dismiss.timer = setTimeout(onDismissTimeout, dismiss.left);
+  }
+  function stopDismiss() {
+    if (dismiss) {
+      clearTimeout(dismiss.timer);
+      dismiss.prog.style.transition = 'none';
+      dismiss.prog.style.width = '0%';
+    }
+    dismiss = null;
+    var bar = document.querySelector('.progress');
+    if (bar) bar.style.display = 'none';
+  }
+  function onDismissTimeout() {
+    if (!current) return;
+    post('timeout', { id: current.id });
+    toast('已自动收起');
+    afterAction(420);
+  }
+
+  /* ---------- rendering ---------- */
+  function show(item) {
+    current = item;
+    page = 0;
+    sel = {};
+    custom = {};
+    skipped = {};
+    confirmState = null;
+    clearTimeout(confirmTimer);
+    stopDismiss();
+
+    panel.dataset.kind = item.kind;
+    glyphEl.textContent = GLYPH[item.kind] || '?';
+    ctxEl.textContent = (item.workspace ? item.workspace + ' · ' : '') + item.title;
+    ctxEl.title = item.title;
+    elapsedEl.textContent = item.kind === 'completed' ? '完成 · ' + item.elapsed
+      : item.kind === 'failed' ? '失败 · ' + item.elapsed
+      : '等待 ' + item.elapsed;
+    queueEl.textContent = (item.index || 1) + '/' + (item.total || 1);
+    queueEl.style.display = (item.total || 1) > 1 ? '' : 'none';
+
+    render();
+    measure();
+    remeasure();
+  }
+
+  function render() {
+    var item = current;
+    if (!item) return;
+    bodyEl.innerHTML = '';
+    if (item.kind === 'question') renderQuestion(item);
+    else if (item.kind === 'approval') renderApproval(item);
+    else if (item.kind === 'plan-review') renderPlan(item);
+    else if (item.kind === 'failed') renderFailed(item);
+    else renderCompleted(item);
+  }
+
+  function renderCompleted(item) {
+    bodyEl.innerHTML =
+      '<p class="summary clamp3">' + md(item.summary || '') + '</p>';
+    startDismiss(8000);
+  }
+
+  function renderFailed(item) {
+    bodyEl.innerHTML =
+      '<p class="summary clamp4">' + md(item.summary || '') + '</p>' +
+      '<footer class="foot">' +
+      '<button class="btn ghost" data-act="close">忽略</button>' +
+      '<button class="btn primary" data-act="jump">跳回查看</button>' +
+      '</footer>';
+    startDismiss(12000);
+  }
+
+  function renderPlan(item) {
+    bodyEl.innerHTML =
+      '<h2 class="title"><span class="tag purple">计划待确认</span>' + esc(item.title) + '</h2>' +
+      '<p class="summary clamp4">' + md(item.summary || '') + '</p>' +
+      '<footer class="foot">' +
+      '<button class="btn primary" data-act="jump">查看并处理 →</button>' +
+      '</footer>';
+  }
+
+  function renderQuestion(item) {
+    var qs = item.questions || [];
+    if (!qs.length) return;
+    var q = qs[Math.min(page, qs.length - 1)];
+    var total = qs.length;
+    var dots = total > 1
+      ? '<span class="dots">' + qs.map(function (_, i) {
+          return '<button data-page="' + i + '" class="' + (i === page ? 'on' : '') + '" title="第 ' + (i + 1) + ' 题"></button>';
+        }).join('') + '</span>'
+      : '';
+    var type = isTextQuestion(q) ? '文本' : (q.multiSelect ? '多选' : '单选');
+
+    var opts = '';
+    if (!isTextQuestion(q)) {
+      opts = '<div class="options">' + q.options.map(function (o, i) {
+        return '<button class="opt' + (isSelected(q, o.label) ? ' on' : '') + '"' +
+          ' data-label="' + esc(o.label) + '" data-i="' + i + '">' +
+          '<span class="key">' + (i + 1) + '</span>' +
+          '<span class="otext"><span class="olabel">' + esc(o.label) + '</span>' +
+          (o.description ? '<span class="odesc">' + esc(o.description) + '</span>' : '') +
+          '</span>' +
+          (q.multiSelect ? '<span class="check"></span>' : '') +
+          '</button>';
+      }).join('') + '</div>';
+    }
+
+    var input = isTextQuestion(q)
+      ? '<textarea id="custom" class="input" rows="3" placeholder="输入回答…">' + esc(custom[q.id] || '') + '</textarea>'
+      : '<div class="customrow"><input id="custom" class="input" placeholder="其他（可选）" value="' + esc(custom[q.id] || '') + '"></div>';
+
+    var valid = hasAnswer(q);
+    var primaryLabel = page < total - 1 ? '下一题' : '提交';
+    var back = page > 0
+      ? '<button class="btn ghost tiny" data-act="back" title="上一题">‹</button>'
+      : '';
+    bodyEl.innerHTML =
+      '<h2 class="title"><span class="tag">' + type + '</span>' + esc(q.question) + '</h2>' +
+      (q.detail ? '<p class="detail">' + md(q.detail) + '</p>' : '') +
+      opts + input +
+      '<footer class="foot"><span class="navwrap">' + back + dots + '</span>' +
+      '<button class="btn ghost" data-act="skip">跳过</button>' +
+      '<button class="btn primary" data-act="next"' + (valid ? '' : ' disabled') + '>' + primaryLabel + '</button>' +
+      '</footer>';
+
+    var field = document.getElementById('custom');
+    if (field) {
+      field.addEventListener('input', function () {
+        custom[q.id] = field.value;
+        var btn = bodyEl.querySelector('[data-act="next"]');
+        if (btn) btn.disabled = !hasAnswer(q);
+      });
+      if (isTextQuestion(q)) {
+        field.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' && !e.shiftKey) {
+            e.preventDefault();
+            advance();
+          }
+        });
+        setTimeout(function () { field.focus(); }, 60);
+      }
+    }
+  }
+
+  function renderApproval(item) {
+    bodyEl.innerHTML =
+      '<h2 class="title"><span class="tag orange">审批</span>是否允许运行 ' + esc(item.toolName || '该工具') + '？</h2>' +
+      '<div class="code">' + esc(item.reason || '没有附加说明。') + '</div>' +
+      '<div class="approve">' +
+      '<button class="btnrow allow" data-act="allow"><span class="ico">✓</span>' +
+      '<span class="t">允许一次</span></button>' +
+      '<button class="btnrow deny" data-act="deny"><span class="ico">✕</span>' +
+      '<span class="t">拒绝</span></button>' +
+      '</div>';
+  }
+
+  /* ---------- actions ---------- */
+  function next(delay) {
+    if (!demoMode) return;
+    var token = ++navToken;
+    setTimeout(function () {
+      if (token !== navToken) return;
+      idx = (idx + 1) % DEMO.length;
+      showItem();
+    }, delay || 0);
+  }
+
+  function afterAction(delay) {
+    if (demoMode) next(delay);
+  }
+
+  function showItem() {
+    var base = DEMO[idx];
+    var item = Object.assign({}, base, { index: idx + 1, total: DEMO.length });
+    show(item);
+  }
+
+  function closeItem() {
+    if (!current) return;
+    post('close', { id: current.id });
+    toast('已隐藏 · 仍待处理');
+    afterAction(650);
+  }
+
+  function jump() {
+    if (!current) return;
+    post('jump', { id: current.id, sessionId: current.sessionId || 'session-demo' });
+    toast('已跳回任务');
+    afterAction(650);
+  }
+
+  function advance() {
+    if (!current || current.kind !== 'question') return;
+    var qs = current.questions;
+    var q = qs[page];
+    if (!hasAnswer(q) && !skipped[q.id]) return;
+    if (hasAnswer(q)) delete skipped[q.id];
+    if (page < qs.length - 1) {
+      page += 1;
+      render();
+      remeasure();
+      return;
+    }
+    submit();
+  }
+
+  function goBack() {
+    if (!current || current.kind !== 'question' || page <= 0) return;
+    page -= 1;
+    render();
+    remeasure();
+  }
+
+  function goPage(n) {
+    if (!current || current.kind !== 'question') return;
+    var total = current.questions.length;
+    page = Math.max(0, Math.min(total - 1, n));
+    render();
+    remeasure();
+  }
+
+  function skip() {
+    if (!current || current.kind !== 'question') return;
+    var qs = current.questions;
+    skipped[qs[page].id] = true;
+    if (page < qs.length - 1) {
+      page += 1;
+      render();
+      remeasure();
+    } else {
+      submit();
+    }
+  }
+
+  function submit() {
+    var qs = current.questions;
+    var answers = qs.map(function (q) {
+      if (skipped[q.id]) return { id: q.id, selected: [] };
+      var list = selectedList(q.id);
+      var c = String(custom[q.id] || '').trim();
+      if (c && !q.multiSelect) return { id: q.id, selected: [], custom: c };
+      if (c) return { id: q.id, selected: list, custom: c };
+      return { id: q.id, selected: list };
+    });
+    post('answer', { id: current.id, answers: { answers: answers } });
+
+    var first = answers[0] || { selected: [] };
+    var label = first.custom || (first.selected && first.selected[0]) || '跳过';
+    toast('已提交 · ' + label);
+    afterAction(650);
+  }
+
+  function allow(btn) {
+    if (confirmState !== 'allow') {
+      confirmState = 'allow';
+      btn.classList.add('confirming');
+      var t = btn.querySelector('.t');
+      var sub = btn.querySelector('.sub');
+      if (t) t.textContent = '再次点击确认允许';
+      if (sub) sub.textContent = '2 秒内有效';
+      clearTimeout(confirmTimer);
+      confirmTimer = setTimeout(function () {
+        confirmState = null;
+        if (current && current.kind === 'approval') render();
+      }, 2000);
+      return;
+    }
+    post('approval', { id: current.id, decision: 'allowed-once' });
+    toast('已允许 · 仅本次');
+    afterAction(650);
+  }
+
+  function deny() {
+    post('approval', { id: current.id, decision: 'rejected' });
+    toast('已拒绝');
+    afterAction(650);
+  }
+
+  function primaryAction() {
+    var btn = bodyEl.querySelector('[data-act="next"]');
+    if (btn && !btn.disabled) { advance(); return; }
+    var jumpBtn = bodyEl.querySelector('[data-act="jump"]');
+    if (jumpBtn) { jump(); return; }
+    var allowBtn = bodyEl.querySelector('[data-act="allow"]');
+    if (allowBtn) { allow(allowBtn); return; }
+  }
+
+  /* ---------- events ---------- */
+  bodyEl.addEventListener('click', function (e) {
+    var dot = e.target.closest('[data-page]');
+    if (dot) {
+      goPage(Number(dot.getAttribute('data-page')));
+      return;
+    }
+    var actEl = e.target.closest('[data-act]');
+    if (actEl) {
+      var act = actEl.getAttribute('data-act');
+      if (act === 'next') advance();
+      else if (act === 'skip') skip();
+      else if (act === 'back') goBack();
+      else if (act === 'close') closeItem();
+      else if (act === 'jump') jump();
+      else if (act === 'allow') allow(actEl);
+      else if (act === 'deny') deny();
+      return;
+    }
+    var opt = e.target.closest('.opt');
+    if (opt && current && current.kind === 'question') {
+      var q = current.questions[page];
+      var label = opt.getAttribute('data-label');
+      if (q.multiSelect) {
+        var set = new Set(selectedList(q.id));
+        if (set.has(label)) set.delete(label); else set.add(label);
+        sel[q.id] = set;
+        opt.classList.toggle('on');
+        var nextBtn = bodyEl.querySelector('[data-act="next"]');
+        if (nextBtn) nextBtn.disabled = !hasAnswer(q);
+      } else {
+        sel[q.id] = label;
+        Array.prototype.forEach.call(opt.parentElement.children, function (el) {
+          el.classList.toggle('on', el === opt);
+        });
+        var nb = bodyEl.querySelector('[data-act="next"]');
+        if (nb) nb.disabled = false;
+        var item = current;
+        setTimeout(function () {
+          if (current === item && current.kind === 'question') advance();
+        }, 180);
+      }
+      return;
+    }
+    // Any non-control area of the card is the jump target.
+    if (current && !e.target.closest('.opt, .input, button, textarea, .dots, .code')) jump();
+  });
+
+  head.addEventListener('click', function (e) {
+    if (e.target.closest('.close')) return;
+    jump();
+  });
+
+  closeBtn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    closeItem();
+  });
+
+  panel.addEventListener('mouseenter', pauseDismiss);
+  panel.addEventListener('mouseleave', resumeDismiss);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    var tag = (e.target.tagName || '').toLowerCase();
+    var typing = tag === 'input' || tag === 'textarea';
+
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeItem();
+      return;
+    }
+    if (typing && e.key !== 'Enter') return;
+    if (e.key === 'Enter') {
+      if (typing && e.shiftKey) return;
+      e.preventDefault();
+      primaryAction();
+      return;
+    }
+    if (current && current.kind === 'question' && !typing) {
+      if (e.key === 'ArrowLeft') { e.preventDefault(); goBack(); return; }
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        var navBtn = bodyEl.querySelector('[data-act="next"]');
+        if (navBtn && !navBtn.disabled) advance();
+        return;
+      }
+    }
+    if (/^[1-9]$/.test(e.key) && current && current.kind === 'question' && !typing) {
+      var opts = bodyEl.querySelectorAll('.opt');
+      var target = opts[Number(e.key) - 1];
+      if (target) target.click();
+      return;
+    }
+    if ((e.key === 'q' || e.key === 'Q') && !typing && demoMode) {
+      post('quit');
+      return;
+    }
+    if ((e.key === 'r' || e.key === 'R') && !typing && demoMode) {
+      idx = 0;
+      showItem();
+    }
+  });
+
+  /* ---------- boot ---------- */
+  function receive(raw) {
+    var frame = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!frame || typeof frame !== 'object') return;
+    if (frame.t === 'show' && frame.item) show(frame.item);
+    else if (frame.t === 'hide') hide();
+    else if (frame.t === 'demo') startDemo();
+  }
+
+  function hide() {
+    current = null;
+    clearTimeout(confirmTimer);
+    stopDismiss();
+    bodyEl.innerHTML = '';
+  }
+
+  function startDemo() {
+    demoMode = true;
+    var badge = document.getElementById('demoBadge');
+    if (badge) badge.style.display = '';
+    idx = 0;
+    showItem();
+  }
+
+  function showIndex(n, p) {
+    idx = Math.max(0, Math.min(DEMO.length - 1, n | 0));
+    showItem();
+    if (p != null && current && current.kind === 'question') {
+      page = Math.max(0, Math.min(current.questions.length - 1, p | 0));
+      render();
+      measure();
+      remeasure();
+    }
+  }
+
+  window.panel = {
+    receive: receive,
+    show: show,
+    hide: hide,
+    showIndex: showIndex,
+    startDemo: startDemo,
+    jump: jump,
+    close: closeItem,
+  };
+
+  window.panel.startDemo();
+
+  document.querySelectorAll('#proto-bar [data-index]').forEach(function (button) {
+    button.addEventListener('click', function () {
+      window.panel.showIndex(Number(button.getAttribute('data-index')));
+    });
+  });
+  var replay = document.getElementById('proto-replay');
+  if (replay) replay.addEventListener('click', function () { window.panel.startDemo(); });
+})();
+</script>
+</body>
+</html>

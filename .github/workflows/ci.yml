@@ -1,0 +1,45 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: check (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Repository checks
+        run: node scripts/check.mjs
+      - name: Tests
+        run: node --test
+
+  universal-helper:
+    name: build universal macOS helper
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        run: node scripts/build-helper.mjs
+      - name: Verify architectures
+        run: |
+          lipo -info native/bin/DSHPanel
+          codesign --verify --verbose native/bin/DSHPanel
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DSHPanel-universal
+          path: native/bin/DSHPanel
+          if-no-files-found: error
